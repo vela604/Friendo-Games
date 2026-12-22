@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game | GameHub</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="wrap nav"><a class="logo" href="index.html">GameHub</a><span class="chip" id="roomTag"></span></header>
+<main class="wrap">
+  <section class="glass">
+    <div class="game-head">
+      <h2>Number Guess</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+    <p id="boardNote" role="status">Loading…</p>
+    <div id="board"></div>
+    <div class="actions" style="margin-top:16px"><a class="btn" id="back" href="lobby.html" hidden>Back to lobby</a></div>
+  </section>
+  <section class="glass">
+    <h2>Your guesses</h2>
+    <div id="history"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/pages/game.js"></script>
+</body>
+</html>

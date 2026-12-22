@@ -62,7 +62,7 @@ Adding a game later: new folder in js/games/ plus one entry in registry.js.
 - [x] 4. Lobby: live player list, kick, share code
 - [x] 5. Host settings + game registry
 - [x] 6. Number Guess logic (secret, feedback for all difficulties) + tests
-- [ ] 7. Game board: digit boxes, keypad, submit, host checking
+- [x] 7. Game board: digit boxes, keypad, submit, host checking
 - [ ] 8. Common/Private views, live progress, "Guessed"
 - [ ] 9. Results, scoreboard, play again
 - [ ] 10. How-to-play page, animations, sounds, mobile polish
@@ -85,3 +85,6 @@ Step 5 done: js/games/registry.js (GAMES, MODES, DIFFICULTIES, defaultSettings, 
 Notes for Step 6: no repeats means max 10 digits (enforced in registry and rules). Private mode needs the progress/ path above (add its rules in Step 8). Read settings from rooms/{code}/settings, game from meta/gameId.
 Step 6 done: js/games/number-guess/logic.js (generateSecret, validateGuess, score, feedback, checkGuess, isSolved, rankPlayers), tests/number-guess.test.js, package.json (type module, npm test).
 Notes for Step 7: marks letters are g=green, y=yellow, x=grey, -=unknown (Medium). feedback() output is exactly what the host writes to guesses/{uid}/{pushId}/result. Use checkGuess(secret, guess, settings) in host.js; it also returns solved. Private mode: host also writes progress/{uid}/{pushId} = {green, yellow}.
+Step 7 done: game.html, js/pages/game.js, lobby-start.js (host Start button, everyone follows to game.html), js/games/number-guess/host.js (startRound, runHost), referee.js (judgeGuess, isRoundOver, tested), view.js (createBoard: slots, keypad, history). Solo start is allowed for testing.
+How it works: Start writes secrets/{code}, resets players attempts/solved, sets meta/status=playing and meta/startedAt. The host keeps game.html open; runHost checks each new guess, writes result, players/{uid}/attempts|solved|solvedAt and progress/{uid}/{pushId}. When all players solved, status=finished and reveal=secret.
+Notes for Step 8: progress/ is written but has no read rule yet (add one for players). Show other players: Common reads guesses/{all} (rule allows), Private reads progress/ counts + attempts + solved. Host Start button works again after finished (play again is Step 9).

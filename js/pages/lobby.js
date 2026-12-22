@@ -3,6 +3,7 @@ import { trackPresence } from '../core/player.js';
 import { ref, get, update, onValue } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import { toast } from '../core/ui.js';
 import { initSettings } from './lobby-settings.js';
+import { initStart } from './lobby-start.js';
 
 const $ = id => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
@@ -71,6 +72,7 @@ try {
     $('roomCode').textContent = code;
     $('note').textContent = myId === hostId ? 'You are the host. Share the code with your friends.' : 'Waiting for the host to start.';
     initSettings({ code, hostId, myId });
+    initStart({ code, isHost: myId === hostId, getPlayers: () => players });
     const stopPresence = trackPresence(code, myId);
     const stopPlayers = onValue(ref(db, `rooms/${code}/players`), snap => {
       players = snap.val() || {};

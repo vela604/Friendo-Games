@@ -35,3 +35,24 @@ select.input{appearance:auto}
 .facts{list-style:none;margin-bottom:12px}
 .facts li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .facts span{color:var(--muted)}
+[hidden]{display:none!important}
+#start{margin-top:8px}
+.game-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.game-head h2{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-weight:800;font-size:.85rem}
+.cells{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px;margin-inline:auto}
+.cells .tile{max-width:none;font-size:clamp(1rem,5vw,1.5rem)}
+.slots{max-width:calc(var(--cols)*60px);margin-block:16px}
+.slots .tile{animation:none}
+.slots .tile.cursor{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.key{font:800 1.3rem var(--display);padding:14px 0;border-radius:var(--r-s);border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;touch-action:manipulation;transition:transform .12s,opacity .12s}
+.key:active:not(:disabled){transform:scale(.94)}
+.key:disabled{opacity:.35;cursor:default}
+.key.go{background:linear-gradient(120deg,var(--violet),#5b7cfa);border-color:transparent}
+.guess-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.guess-row .cells{max-width:calc(var(--cols)*44px);margin-inline:0 auto;margin-bottom:6px}
+.guess-row .tile{font-size:clamp(.8rem,4vw,1.2rem)}
+.guess-row.pending{opacity:.6}
+.guess-row small{color:var(--muted)}
