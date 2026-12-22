@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171238">
+<title>How to play | GameHub</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="wrap nav"><a class="logo" href="index.html">GameHub</a><a class="btn" href="index.html">Play now</a></header>
+<main class="wrap guide">
+  <section class="glass">
+    <h1>How to play</h1>
+    <p>Number Guess: everyone in the room hunts for the same secret number. The fastest and most accurate player wins.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Quick start</h2>
+    <ol class="steps">
+      <li>The host creates a room and shares the 6-character code.</li>
+      <li>Friends join with the code and a name (2 to 8 players).</li>
+      <li>The host picks the digits, mode, difficulty and whether digits can repeat, then starts the game.</li>
+      <li>Type your guess on the keypad and press Go. You get clues after every guess.</li>
+      <li>Solve it in the fewest guesses, and the least time, to top the scoreboard.</li>
+    </ol>
+  </section>
+
+  <section class="glass">
+    <h2>Reading the clues</h2>
+    <p>Example: the secret is <strong>4821</strong> and you guess <strong>4172</strong>.</p>
+    <h3 style="margin-top:20px">Easy</h3>
+    <div class="tiles ex" aria-label="Easy: 4 green, 1 yellow, 7 grey, 2 yellow"><div class="tile green">4</div><div class="tile yellow">1</div><div class="tile">7</div><div class="tile yellow">2</div></div>
+    <p>Every box has a colour. Green is the right place, yellow is the wrong place, grey is not in the number.</p>
+    <h3 style="margin-top:20px">Medium</h3>
+    <div class="tiles ex" aria-label="Medium: only the 4 is green"><div class="tile green">4</div><div class="tile">1</div><div class="tile">7</div><div class="tile">2</div></div>
+    <p>Green boxes are shown. Yellow is only a count: <strong>1 correct place, 2 wrong place</strong>.</p>
+    <h3 style="margin-top:20px">Hard</h3>
+    <div class="tiles ex" aria-label="Hard: no colours"><div class="tile">4</div><div class="tile">1</div><div class="tile">7</div><div class="tile">2</div></div>
+    <p>No colours at all, only the two counts: <strong>1 correct place, 2 wrong place</strong>.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Game modes</h2>
+    <ul class="facts">
+      <li><span>Common</span><strong>Everyone sees all guesses live</strong></li>
+      <li><span>Private</span><strong>You see only your own guesses</strong></li>
+    </ul>
+    <p>In Private mode others see only your guess count and how many digits were correct or misplaced, never the digits themselves.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Repeated digits</h2>
+    <p>If repeats are on, a digit can appear more than once, like 4488. Green boxes are matched first, and each digit of the secret can be matched only once. If repeats are off, every digit is different, which allows up to 10 digits.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Scoring</h2>
+    <p>Players who solve it are ranked by fewest guesses, then by least time. Players who did not solve it come last. The round ends when everyone has solved it, or when the host ends it.</p>
+  </section>
+
+  <section class="glass">
+    <h2>Good to know</h2>
+    <ul class="facts">
+      <li><span>Host</span><strong>Keep the game page open</strong></li>
+      <li><span>Offline host</span><strong>Guesses wait until they return</strong></li>
+      <li><span>Sound</span><strong>Use the speaker button in the game</strong></li>
+    </ul>
+    <p>The host's phone checks every guess. If the host leaves the game page, guesses are not checked until they are back.</p>
+    <div class="actions" style="margin-top:16px"><a class="btn btn-primary" href="index.html">Create or join a room</a></div>
+  </section>
+</main>
+<footer class="wrap">GameHub. Made for playing with friends.</footer>
+</body>
+</html>

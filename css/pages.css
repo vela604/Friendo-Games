@@ -79,3 +79,36 @@ select.input{appearance:auto}
 .rrow.me strong{color:var(--cyan)}
 .rrow.top .rank{font-size:1.6rem}
 #resultsBox .actions{margin-top:16px}
+/* Step 10: motion, sound button, mobile polish */
+html{-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;overflow-x:hidden}
+.btn,.seg-btn,.key,.chip{touch-action:manipulation}
+.btn,.seg-btn{min-height:44px}
+.btn.small{min-height:36px}
+.key{min-height:52px;-webkit-user-select:none;user-select:none}
+.nav-end{display:flex;align-items:center;gap:8px}
+button.chip,a.chip{font-family:inherit;color:var(--ink);cursor:pointer;text-decoration:none;min-height:32px}
+.cells .tile{animation-delay:calc(var(--i,0)*.08s)}
+.slots .tile.pop{animation:pop .15s}
+.slots.shake{animation:shake .35s}
+.tile.reveal{animation:reveal .5s both;animation-delay:calc(var(--i,0)*.1s)}
+.still .tile{animation:none}
+.enter .rrow{animation:rise .45s both;animation-delay:calc(.2s + var(--i,0)*.12s)}
+.rrow.top{background:linear-gradient(90deg,#8b6cff33,transparent);border-radius:var(--r-s);padding-inline:8px}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes reveal{from{transform:rotateX(90deg)}to{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.guide section{margin-bottom:24px}
+.guide h3{font-size:1rem}
+.ex{max-width:300px;margin:8px 0 12px}
+@media(max-width:480px){
+.wrap{width:calc(100% - 24px)}
+.glass{padding:18px}
+section{margin-bottom:28px}
+h2{font-size:1.2rem}
+.hero{padding-block:8px 28px}
+.nav{padding-block:14px}
+}

@@ -2,6 +2,7 @@ import { db, signIn } from '../core/firebase.js';
 import { trackPresence } from '../core/player.js';
 import { ref, get, set, push, update, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import { toast } from '../core/ui.js';
+import { play, bindMute } from '../core/sound.js';
 import { cleanSettings, MODES, DIFFICULTIES, DEFAULT_GAME } from '../games/registry.js';
 import { createBoard } from '../games/number-guess/view.js';
 import { createPlayersView } from '../games/number-guess/players-view.js';
@@ -28,6 +29,7 @@ async function main() {
   const data = { players: {}, guesses: {}, progress: {} };
 
   $('roomTag').textContent = code;
+  bindMute($('mute'));
   $('chips').replaceChildren(...[
     `${settings.digits} digits`, MODES[settings.mode].label, DIFFICULTIES[settings.difficulty].label,
     settings.repeats ? 'Repeats allowed' : 'No repeats'
@@ -117,6 +119,7 @@ async function main() {
     if (!m) return goHome();
     if (m.status === 'lobby') return location.replace(`lobby.html?code=${code}`);
     if (m.startedAt !== meta.startedAt) return location.reload(); // a new round began
+    if (m.status === 'finished' && !state.finished) play('end');
     state.finished = m.status === 'finished';
     state.startedAt = m.startedAt;
     if (state.finished) stopHost();

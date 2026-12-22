@@ -1,3 +1,5 @@
+import { play } from '../../core/sound.js';
+
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -40,7 +42,9 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
 
   function refresh() {
     slotTiles.forEach((tile, i) => {
-      tile.textContent = value[i] ?? '';
+      const next = value[i] ?? '';
+      if (next && tile.textContent !== next) { tile.classList.remove('pop'); void tile.offsetWidth; tile.classList.add('pop'); }
+      tile.textContent = next;
       tile.classList.toggle('cursor', !locked && i === value.length);
     });
     const full = value.length === digits;
@@ -51,9 +55,16 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
     }
   }
 
+  function shake() {
+    play('error');
+    slots.classList.remove('shake');
+    void slots.offsetWidth;
+    slots.classList.add('shake');
+  }
+
   async function press(k) {
     if (locked || busy) return;
-    if (k === 'back') value = value.slice(0, -1);
+    if (k === 'back') { value = value.slice(0, -1); play('back'); }
     else if (k === 'go') {
       if (value.length !== digits) return;
       busy = true;
@@ -61,7 +72,8 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
       const error = await onSubmit(value);
       busy = false;
       if (!error) value = '';
-    } else if (value.length < digits && (repeats || !value.includes(k))) value += k;
+      else shake();
+    } else if (value.length < digits && (repeats || !value.includes(k))) { value += k; play('tap'); }
     refresh();
   }
 
@@ -78,7 +90,11 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
   function buildRow(guess) {
     const node = el('div', 'guess-row');
     const cells = grid('');
-    const tiles = [...guess].map(d => cells.appendChild(el('div', 'tile', d)));
+    const tiles = [...guess].map((d, i) => {
+      const tile = cells.appendChild(el('div', 'tile', d));
+      tile.style.setProperty('--i', i);
+      return tile;
+    });
     const info = el('small');
     node.append(cells, info);
     return { node, tiles, info };
@@ -87,9 +103,14 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
   function paint(row, entry) {
     const r = entry.result;
     const marks = r?.marks ?? '';
+    const reveal = Boolean(r && row.pending);
     row.tiles.forEach((tile, i) => {
-      tile.className = 'tile' + (marks[i] === 'g' ? ' green' : marks[i] === 'y' ? ' yellow' : '');
+      const cls = 'tile' + (marks[i] === 'g' ? ' green' : marks[i] === 'y' ? ' yellow' : '');
+      if (tile.dataset.cls === cls && !reveal) return; // unchanged: do not restart the animation
+      tile.dataset.cls = cls;
+      tile.className = cls + (reveal ? ' reveal' : '');
     });
+    if (reveal) { row.pending = false; play(r.green === digits ? 'win' : 'flip'); }
     row.info.textContent = r ? `${r.green} correct place, ${r.yellow} wrong place` : 'Checking…';
     row.node.classList.toggle('pending', !r);
   }
@@ -102,6 +123,7 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
       let row = rows.get(entry.id);
       if (!row) {
         row = buildRow(entry.value);
+        row.pending = !entry.result;
         rows.set(entry.id, row);
         list.prepend(row.node);
       }
