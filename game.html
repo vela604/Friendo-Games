@@ -11,6 +11,15 @@
 <body>
 <header class="wrap nav"><a class="logo" href="index.html">GameHub</a><span class="chip" id="roomTag"></span></header>
 <main class="wrap">
+  <section class="glass" id="resultsBox" hidden>
+    <h2>Results</h2>
+    <div id="results"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="playAgain" hidden>Play again</button>
+      <button class="btn" id="toLobby" hidden>Change settings</button>
+      <a class="btn" id="back" href="lobby.html" hidden>Back to lobby</a>
+    </div>
+  </section>
   <section class="glass">
     <div class="game-head">
       <h2>Number Guess</h2>
@@ -19,7 +28,7 @@
     <p id="boardNote" role="status">Loading…</p>
     <p id="modeNote" class="hint"></p>
     <div id="board"></div>
-    <div class="actions" style="margin-top:16px"><a class="btn" id="back" href="lobby.html" hidden>Back to lobby</a></div>
+    <div class="actions" style="margin-top:16px"><button class="btn" id="endRound" hidden>End round</button></div>
   </section>
   <section class="glass">
     <h2>Your guesses</h2>

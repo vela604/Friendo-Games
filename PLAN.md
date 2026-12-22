@@ -64,7 +64,7 @@ Adding a game later: new folder in js/games/ plus one entry in registry.js.
 - [x] 6. Number Guess logic (secret, feedback for all difficulties) + tests
 - [x] 7. Game board: digit boxes, keypad, submit, host checking
 - [x] 8. Common/Private views, live progress, "Guessed"
-- [ ] 9. Results, scoreboard, play again
+- [x] 9. Results, scoreboard, play again
 - [ ] 10. How-to-play page, animations, sounds, mobile polish
 - [ ] 11. Bug testing with 2+ devices, rules check
 - [ ] 12. Acode: README, GitHub push, hosting (GitHub Pages or Firebase Hosting)
@@ -90,3 +90,5 @@ How it works: Start writes secrets/{code}, resets players attempts/solved, sets 
 Notes for Step 8: progress/ is written but has no read rule yet (add one for players). Show other players: Common reads guesses/{all} (rule allows), Private reads progress/ counts + attempts + solved. Host Start button works again after finished (play again is Step 9).
 Step 8 done: js/games/number-guess/players-view.js (createPlayersView), game.js shows a Players section, rules: progress/ readable by room players. Common mode reads rooms/{code}/guesses (all digits and colours); Private mode reads progress/ (only counts per guess) plus attempts and "Guessed in N" from players/.
 Notes for Step 9: on finished the host could also show everyone guesses (rules block Private reads of other guesses, so results should use the reveal plus counts, or the host copies guesses to results). Use rankPlayers() from logic.js with players/{uid}: solved, attempts, solvedAt. Add host buttons: End round (status=finished, reveal=secret), Play again (startRound). results.html is in the plan.
+Step 9 done: js/games/number-guess/results.js (buildResults, formatTime, tested), results-view.js (createResults), host.js endRound(), game.html Results section (shown when status=finished, no separate results.html), game.js host buttons: End round (tap twice), Play again (startRound, all players reload on new startedAt), Change settings (status=lobby, clears reveal and secret). Solvers ranked with rankPlayers(); unsolved players listed last with no rank. Works in Private mode (uses only counts and times).
+Notes for Step 10: how-to-play.html page, animations (tiles, podium), sounds, mobile polish. Results live inside game.html.

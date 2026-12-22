@@ -22,6 +22,13 @@ export async function startRound({ code, settings, playerIds }) {
   await update(ref(db), updates);
 }
 
+// Host ends the round early: the secret is copied to the room so everyone can see it.
+export async function endRound({ code }) {
+  const secret = (await get(ref(db, `secrets/${code}`))).val();
+  if (!secret) throw new Error('The secret for this round is missing.');
+  await update(ref(db, `rooms/${code}`), { 'meta/status': 'finished', reveal: secret });
+}
+
 // Game page (host only): checks every new guess and writes the feedback.
 // Returns a function that stops checking.
 export async function runHost({ code, settings }) {

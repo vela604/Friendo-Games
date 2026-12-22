@@ -68,3 +68,14 @@ select.input{appearance:auto}
 .prow{color:var(--muted);font-size:.9rem}
 .mini .cells{max-width:calc(var(--cols)*30px);margin:0 0 4px}
 .mini .tile{animation:none;font-size:.85rem}
+.secret{margin-bottom:16px}
+.secret .cells{max-width:calc(var(--cols)*52px);margin:8px 0 0}
+.rlist{list-style:none}
+.rrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rrow .rank{flex:none;width:2.4rem;text-align:center;font:800 1.2rem var(--display)}
+.rrow .who{flex:1;min-width:0;display:grid}
+.rrow .who strong{overflow-wrap:anywhere}
+.rrow .who small{color:var(--muted)}
+.rrow.me strong{color:var(--cyan)}
+.rrow.top .rank{font-size:1.6rem}
+#resultsBox .actions{margin-top:16px}

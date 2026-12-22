@@ -1,12 +1,13 @@
 import { db, signIn } from '../core/firebase.js';
 import { trackPresence } from '../core/player.js';
-import { ref, get, set, push, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+import { ref, get, set, push, update, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import { toast } from '../core/ui.js';
 import { cleanSettings, MODES, DIFFICULTIES, DEFAULT_GAME } from '../games/registry.js';
 import { createBoard } from '../games/number-guess/view.js';
 import { createPlayersView } from '../games/number-guess/players-view.js';
 import { validateGuess } from '../games/number-guess/logic.js';
-import { runHost } from '../games/number-guess/host.js';
+import { createResults } from '../games/number-guess/results-view.js';
+import { runHost, startRound, endRound } from '../games/number-guess/host.js';
 
 const $ = id => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
@@ -23,7 +24,7 @@ async function main() {
 
   const settings = cleanSettings(meta.gameId ?? DEFAULT_GAME, (await once(`rooms/${code}/settings`)) || {});
   const isHost = meta.hostId === myId;
-  const state = { entries: [], me: {}, hostOnline: true, finished: meta.status === 'finished', reveal: null };
+  const state = { entries: [], me: {}, hostOnline: true, finished: meta.status === 'finished', reveal: null, startedAt: meta.startedAt };
   const data = { players: {}, guesses: {}, progress: {} };
 
   $('roomTag').textContent = code;
@@ -51,6 +52,8 @@ async function main() {
     digits: settings.digits, mode: settings.mode, myId, hostId: meta.hostId
   });
 
+  const results = createResults($('results'), { myId });
+
   function render() {
     const pending = state.entries.some(e => !e.result);
     let note = 'Enter your guess.', lock = false;
@@ -66,8 +69,44 @@ async function main() {
     }
     board.setLocked(lock);
     $('boardNote').textContent = note;
-    $('back').hidden = !state.finished;
+    $('resultsBox').hidden = !state.finished;
+    $('endRound').hidden = !isHost || state.finished;
+    $('playAgain').hidden = $('toLobby').hidden = !isHost || !state.finished;
+    $('back').hidden = isHost || !state.finished;
+    if (state.finished) results.render({ players: data.players, reveal: state.reveal, startedAt: state.startedAt });
   }
+
+  // Host controls. End round needs a second tap so it cannot happen by accident.
+  let armedEnd = null;
+  $('endRound').onclick = async () => {
+    const button = $('endRound');
+    if (!armedEnd) {
+      button.textContent = 'Tap again to end';
+      armedEnd = setTimeout(() => { armedEnd = null; button.textContent = 'End round'; }, 4000);
+      return;
+    }
+    clearTimeout(armedEnd); armedEnd = null;
+    button.textContent = 'End round';
+    button.disabled = true;
+    try { await endRound({ code }); }
+    catch (err) { toast(err.message); button.disabled = false; }
+  };
+  $('playAgain').onclick = async () => {
+    const button = $('playAgain');
+    button.disabled = true;
+    try {
+      const playerIds = Object.entries(data.players).filter(([, p]) => p.name).map(([id]) => id);
+      await startRound({ code, settings, playerIds }); // everyone reloads when startedAt changes
+    } catch (err) { toast(err.message); button.disabled = false; }
+  };
+  $('toLobby').onclick = async () => {
+    $('toLobby').disabled = true;
+    try {
+      await update(ref(db), {
+        [`rooms/${code}/meta/status`]: 'lobby', [`rooms/${code}/reveal`]: null, [`secrets/${code}`]: null
+      });
+    } catch (err) { toast(err.message); $('toLobby').disabled = false; }
+  };
 
   let stopHost = () => {};
   if (isHost && meta.status === 'playing') stopHost = await runHost({ code, settings });
@@ -79,6 +118,7 @@ async function main() {
     if (m.status === 'lobby') return location.replace(`lobby.html?code=${code}`);
     if (m.startedAt !== meta.startedAt) return location.reload(); // a new round began
     state.finished = m.status === 'finished';
+    state.startedAt = m.startedAt;
     if (state.finished) stopHost();
     render();
   }, err => toast(err.message));
