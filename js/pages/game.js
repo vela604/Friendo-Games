@@ -111,7 +111,10 @@ async function main() {
   };
 
   let stopHost = () => {};
-  if (isHost && meta.status === 'playing') stopHost = await runHost({ code, settings });
+  if (isHost && meta.status === 'playing') {
+    try { stopHost = await runHost({ code, settings }); }
+    catch (err) { toast(err.message); } // the page still opens, so the host can end the round
+  }
   const stopPresence = trackPresence(code, myId);
 
   onValue(ref(db, `rooms/${code}/meta`), snap => {

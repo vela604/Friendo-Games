@@ -38,7 +38,7 @@ export async function runHost({ code, settings }) {
   let players = (await get(ref(db, `rooms/${code}/players`))).val() || {};
   const solved = new Set(Object.keys(players).filter(id => players[id].solved));
   const counts = {}, seen = new Set();
-  let tree = {}, running = false, again = false;
+  let tree = {}, running = false, again = false, stopped = false, retry = null;
 
   async function handle() {
     const pending = [];
@@ -54,7 +54,7 @@ export async function runHost({ code, settings }) {
       const known = Boolean(players[p.uid]?.name);
       const verdict = judgeGuess({
         secret, settings, ...p, attempts: counts[p.uid],
-        alreadySolved: solved.has(p.uid) || !known, now: serverTimestamp()
+        alreadySolved: solved.has(p.uid) || !known, now: p.at || serverTimestamp() // time of the guess, not of the check
       });
       try { await update(roomRef, verdict.updates); }
       catch (err) { seen.delete(p.pid); throw err; }
@@ -69,15 +69,20 @@ export async function runHost({ code, settings }) {
   }
 
   async function pump() {
+    if (stopped) return;
     if (running) { again = true; return; }
     running = true;
     try {
       do { again = false; await handle(); } while (again);
-    } catch (err) { console.warn('Host check failed', err); }
+    } catch (err) {
+      console.warn('Host check failed', err);
+      clearTimeout(retry);
+      retry = setTimeout(pump, 3000); // try again, so a guess is never stuck on "Checking"
+    }
     running = false;
   }
 
   const stopPlayers = onValue(ref(db, `rooms/${code}/players`), snap => { players = snap.val() || {}; });
   const stopGuesses = onValue(ref(db, `rooms/${code}/guesses`), snap => { tree = snap.val() || {}; pump(); });
-  return () => { stopPlayers(); stopGuesses(); };
+  return () => { stopped = true; clearTimeout(retry); stopPlayers(); stopGuesses(); };
 }

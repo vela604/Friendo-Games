@@ -66,7 +66,7 @@ Adding a game later: new folder in js/games/ plus one entry in registry.js.
 - [x] 8. Common/Private views, live progress, "Guessed"
 - [x] 9. Results, scoreboard, play again
 - [x] 10. How-to-play page, animations, sounds, mobile polish
-- [ ] 11. Bug testing with 2+ devices, rules check
+- [x] 11. Bug testing with 2+ devices, rules check
 - [ ] 12. Acode: README, GitHub push, hosting (GitHub Pages or Firebase Hosting)
 
 ## Progress notes
@@ -94,3 +94,5 @@ Step 9 done: js/games/number-guess/results.js (buildResults, formatTime, tested)
 Notes for Step 10: how-to-play.html page, animations (tiles, podium), sounds, mobile polish. Results live inside game.html.
 Step 10 done: how-to-play.html (full guide, linked from the home nav and the home How to play section), js/core/sound.js (play, isMuted, setMuted, bindMute; Web Audio beeps, no files, mute saved in localStorage as gh-muted; tested), sounds in view.js (tap, back, flip, win, error) and game.js (end), speaker button in game.html header, key pop, shake on a rejected guess, tile reveal flip for new results, results rows rise once (results-view.js), viewport-fit=cover and theme-color on all pages, bigger tap targets, safe-area spacing, small-screen spacing in pages.css (Step 10 block).
 Notes for Step 11: test with 2+ phones. Check: Common vs Private views, all three difficulties, repeats on/off, kick during a round, host offline then back, End round, Play again, Change settings, a player joining mid-round (rules block name write when status is not lobby), sound on iPhone (needs a tap first), Medium/Hard mark strings, 12 digits layout on a 360px screen.
+Step 11 done: tests/rules-sim.js (offline checker for database.rules.json) and tests/rules.test.js (16 scenarios: join, kick, guess, feedback, Common/Private reads, secret, host-only actions, cheating). Rules hardened: max 8 players now enforced in the rules, guess time must equal server time, no guesses after a player solved, repeats off needs digits up to 10. host.js: a failed check retries after 3 seconds, solvedAt is the time of the guess (not of the check). game.js: the page still opens if the host cannot load the secret. TESTING.md has the 2-device checklist. Deploy rules with: firebase deploy --only database. Two tabs of one browser share one login, so use two browsers or phones.
+Notes for Step 12: README.md (what it is, setup, run, deploy), GitHub push, hosting. For GitHub Pages: Firebase Authentication > Settings > Authorized domains must include vela604.github.io. Check firebase-config.js has the real keys (the apiKey is public by design). Pages needs the repo public (or Pro).

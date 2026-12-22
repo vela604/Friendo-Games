@@ -20,7 +20,7 @@
             ".validate": "newData.val() === 'easy' || newData.val() === 'medium' || newData.val() === 'hard'"
           },
           "repeats": {
-            ".validate": "newData.isBoolean()"
+            ".validate": "newData.isBoolean() && (newData.val() === true || newData.parent().child('digits').val() <= 10)"
           },
           "$other": {
             ".validate": false
@@ -36,7 +36,7 @@
           ".read": "auth != null",
           "$uid": {
             "name": {
-              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists() && (data.exists() || root.child('rooms/' + $code + '/meta/status').val() === 'lobby')",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists() && (data.exists() || (root.child('rooms/' + $code + '/meta/status').val() === 'lobby' && root.child('rooms/' + $code + '/players').numChildren() < 8))",
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
             },
             "joinedAt": {
@@ -54,13 +54,13 @@
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
             "$guess": {
-              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/' + $code + '/meta/status').val() === 'playing' && root.child('rooms/' + $code + '/players/' + $uid).exists()",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/' + $code + '/meta/status').val() === 'playing' && root.child('rooms/' + $code + '/players/' + $uid).exists() && root.child('rooms/' + $code + '/players/' + $uid + '/solved').val() !== true",
               ".validate": "newData.hasChildren(['value', 'at'])",
               "value": {
                 ".validate": "newData.isString() && newData.val().matches(/^[0-9]{3,12}$/) && newData.val().length === root.child('rooms/' + $code + '/settings/digits').val()"
               },
               "at": {
-                ".validate": "newData.isNumber()"
+                ".validate": "newData.isNumber() && newData.val() === now"
               },
               "result": {
                 ".validate": "root.child('rooms/' + $code + '/meta/hostId').val() === auth.uid"
