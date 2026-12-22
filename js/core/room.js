@@ -1,4 +1,5 @@
 import { db, signIn } from './firebase.js';
+import { DEFAULT_GAME, defaultSettings } from '../games/registry.js';
 import { ref, get, set, update, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -12,9 +13,9 @@ export async function createRoom(name) {
   while (await read(`rooms/${code}/meta`)) code = newCode();
   // meta must be written first: the rules use it to recognise the host
   await set(ref(db, `rooms/${code}/meta`), {
-    hostId: user.uid, gameId: 'number-guess', status: 'lobby', createdAt: serverTimestamp()
+    hostId: user.uid, gameId: DEFAULT_GAME, status: 'lobby', createdAt: serverTimestamp()
   });
-  await set(ref(db, `rooms/${code}/settings`), { digits: 4, mode: 'common', difficulty: 'easy', repeats: true });
+  await set(ref(db, `rooms/${code}/settings`), defaultSettings(DEFAULT_GAME));
   await update(ref(db, `rooms/${code}/players/${user.uid}`), { name, joinedAt: serverTimestamp(), online: true });
   return code;
 }

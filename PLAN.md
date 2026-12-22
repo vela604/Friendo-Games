@@ -14,9 +14,10 @@ At the end, list changed files, how to test, and tick the step. Explain to me in
 ## Game rules
 1. Host creates a room and gets a 6-character code. Friends join with code + name (2-8 players).
 2. Host picks: game, digit length (3-12, e.g. 4, 8, 10), mode, difficulty, repeated digits on/off.
-3. Modes (assumed, confirm before Step 5)
-   - Common: everyone sees all guesses live
-   - Private: you see only your guesses; others see just your attempt count and "Guessed"
+3. Modes (confirmed)
+   - Common: everyone sees all guesses live (other guesses help you)
+   - Private: you see only your own guesses. Others see your attempt count and, per guess, how many digits are
+     correct and misplaced (never the digits), plus "Guessed"
 4. Start: a random secret is generated (leading zero allowed) and saved in Firebase.
 5. Difficulty
    - Easy: each box is green (right place), yellow (wrong place) or grey (absent)
@@ -39,6 +40,7 @@ rooms/{code}
   settings: {digits, mode, difficulty, repeats}
   players/{uid}: {name, joinedAt, online, attempts, solved, solvedAt}
   guesses/{uid}/{pushId}: {value, at, result: {marks?, green, yellow}}
+  progress/{uid}/{pushId}: {green, yellow}   (host writes; all players read; used by Private mode)
   reveal: secret (after finish)
   kicked/{uid}: true
 secrets/{code}: "4821"
@@ -58,8 +60,8 @@ Adding a game later: new folder in js/games/ plus one entry in registry.js.
 - [x] 2. Firebase setup guide, config, anonymous login, database rules
 - [x] 3. Create room, join by code, player name, online status
 - [x] 4. Lobby: live player list, kick, share code
-- [ ] 5. Host settings + game registry
-- [ ] 6. Number Guess logic (secret, feedback for all difficulties) + tests
+- [x] 5. Host settings + game registry
+- [x] 6. Number Guess logic (secret, feedback for all difficulties) + tests
 - [ ] 7. Game board: digit boxes, keypad, submit, host checking
 - [ ] 8. Common/Private views, live progress, "Guessed"
 - [ ] 9. Results, scoreboard, play again
@@ -79,3 +81,7 @@ Step 4 done: lobby shows live players, host can remove (kicked/{uid}), copy code
 Step 5: add host settings panel (#lobby) + js/games/registry.js; players see settings read-only. Confirm Common/Private meaning first.
 Setup status: project runs in Acode terminal at /public/Friendo-games/gamehub.
 Firebase project: friendo-games-ce053. Deploy rules with firebase CLI. Local server works.
+Step 5 done: js/games/registry.js (GAMES, MODES, DIFFICULTIES, defaultSettings, cleanSettings, describeSettings, maxDigits), js/pages/lobby-settings.js (host panel, read-only for players), lobby.html, rules validate settings. room.js uses registry defaults.
+Notes for Step 6: no repeats means max 10 digits (enforced in registry and rules). Private mode needs the progress/ path above (add its rules in Step 8). Read settings from rooms/{code}/settings, game from meta/gameId.
+Step 6 done: js/games/number-guess/logic.js (generateSecret, validateGuess, score, feedback, checkGuess, isSolved, rankPlayers), tests/number-guess.test.js, package.json (type module, npm test).
+Notes for Step 7: marks letters are g=green, y=yellow, x=grey, -=unknown (Medium). feedback() output is exactly what the host writes to guesses/{uid}/{pushId}/result. Use checkGuess(secret, guess, settings) in host.js; it also returns solved. Private mode: host also writes progress/{uid}/{pushId} = {green, yellow}.
