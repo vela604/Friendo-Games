@@ -4,6 +4,7 @@ import { ref, get, set, push, onValue, serverTimestamp } from 'https://www.gstat
 import { toast } from '../core/ui.js';
 import { cleanSettings, MODES, DIFFICULTIES, DEFAULT_GAME } from '../games/registry.js';
 import { createBoard } from '../games/number-guess/view.js';
+import { createPlayersView } from '../games/number-guess/players-view.js';
 import { validateGuess } from '../games/number-guess/logic.js';
 import { runHost } from '../games/number-guess/host.js';
 
@@ -23,12 +24,14 @@ async function main() {
   const settings = cleanSettings(meta.gameId ?? DEFAULT_GAME, (await once(`rooms/${code}/settings`)) || {});
   const isHost = meta.hostId === myId;
   const state = { entries: [], me: {}, hostOnline: true, finished: meta.status === 'finished', reveal: null };
+  const data = { players: {}, guesses: {}, progress: {} };
 
   $('roomTag').textContent = code;
   $('chips').replaceChildren(...[
     `${settings.digits} digits`, MODES[settings.mode].label, DIFFICULTIES[settings.difficulty].label,
     settings.repeats ? 'Repeats allowed' : 'No repeats'
   ].map(text => Object.assign(document.createElement('span'), { className: 'chip', textContent: text })));
+  $('modeNote').textContent = MODES[settings.mode].hint;
   $('back').href = `lobby.html?code=${code}`;
 
   async function submit(value) {
@@ -43,6 +46,9 @@ async function main() {
   const board = createBoard({
     inputRoot: $('board'), historyRoot: $('history'),
     digits: settings.digits, repeats: settings.repeats, onSubmit: submit
+  });
+  const others = createPlayersView($('gamePlayers'), {
+    digits: settings.digits, mode: settings.mode, myId, hostId: meta.hostId
   });
 
   function render() {
@@ -77,13 +83,21 @@ async function main() {
     render();
   }, err => toast(err.message));
   onValue(ref(db, `rooms/${code}/reveal`), snap => { state.reveal = snap.val(); render(); });
-  onValue(ref(db, `rooms/${code}/players/${meta.hostId}/online`), snap => { state.hostOnline = snap.val() !== false; render(); });
-  onValue(ref(db, `rooms/${code}/players/${myId}`), snap => {
-    const p = snap.val();
-    if (!p?.name) { stopPresence(); stopHost(); return goHome(); } // removed by the host
-    state.me = p;
+  onValue(ref(db, `rooms/${code}/players`), snap => {
+    data.players = snap.val() || {};
+    const me = data.players[myId];
+    if (!me?.name) { stopPresence(); stopHost(); return goHome(); } // removed by the host
+    state.me = me;
+    state.hostOnline = data.players[meta.hostId]?.online !== false;
+    others.render(data);
     render();
-  });
+  }, err => toast(err.message));
+  // Common: everyone's guesses. Private: only the counts the host publishes in progress/.
+  const live = settings.mode === 'common' ? 'guesses' : 'progress';
+  onValue(ref(db, `rooms/${code}/${live}`), snap => {
+    data[live] = snap.val() || {};
+    others.render(data);
+  }, err => console.warn(`Cannot read ${live}`, err));
   onValue(ref(db, `rooms/${code}/guesses/${myId}`), snap => {
     state.entries = Object.entries(snap.val() || {})
       .map(([id, g]) => ({ id, value: g.value, result: g.result, at: g.at ?? Infinity }))

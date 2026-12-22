@@ -70,6 +70,9 @@
               }
             }
           }
+        },
+        "progress": {
+          ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()"
         }
       }
     },
