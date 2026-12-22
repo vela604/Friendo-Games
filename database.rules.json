@@ -36,7 +36,7 @@
           ".read": "auth != null",
           "$uid": {
             "name": {
-              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists() && (data.exists() || (root.child('rooms/' + $code + '/meta/status').val() === 'lobby' && root.child('rooms/' + $code + '/players').numChildren() < 8))",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists() && (data.exists() || root.child('rooms/' + $code + '/meta/status').val() === 'lobby')",
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
             },
             "joinedAt": {

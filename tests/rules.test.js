@@ -74,11 +74,11 @@ test('only the host can read the secret, and it is never in the room', () => {
   assert.equal(db.get(`${C}/reveal`), null);
 });
 
-test('the room is limited to 8 players', () => {
-  const db = lobby(); // 3 players
-  for (const id of ['P1', 'P2', 'P3', 'P4', 'P5']) ok(join(db, { uid: id }, id)); // 8 players
-  denied(join(db, { uid: 'P6' }, 'Late'));
-  ok(db.update(A, { [`${C}/players/A/name`]: 'Ana2' }, NOW)); // existing players can still rename in the lobby
+test('existing players can rename in the lobby', () => {
+  const db = lobby();
+  ok(db.update(A, { [`${C}/players/A/name`]: 'Ana2' }, NOW));
+  denied(db.update(A, { [`${C}/players/A/name`]: '' }, NOW));
+  denied(db.update(A, { [`${C}/players/A/name`]: 'x'.repeat(21) }, NOW));
 });
 
 test('nobody can join after the game started, and kicked players stay out', () => {

@@ -42,7 +42,6 @@ class Snap {
     if (v === null || typeof v !== 'object') return false;
     return keys ? keys.every(k => v[k] != null) : Object.keys(v).length > 0;
   }
-  numChildren() { const v = this.val(); return v && typeof v === 'object' ? Object.keys(v).length : 0; }
   isString() { return typeof this.val() === 'string'; }
   isNumber() { return typeof this.val() === 'number'; }
   isBoolean() { return typeof this.val() === 'boolean'; }
