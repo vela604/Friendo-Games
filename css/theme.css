@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600;800&display=swap');
+:root{
+ --bg:#171238;--ink:#f4f2ff;--muted:#b9b3dc;
+ --violet:#8b6cff;--cyan:#4fd8eb;
+ --green:#2fbf71;--yellow:#e9b824;--grey:#4a4570;
+ --glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);
+ --r-s:12px;--r-l:24px;
+ --display:'Unbounded',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 1rem/1.65 var(--body);color:var(--ink);background:var(--bg);min-height:100vh;
+ background-image:radial-gradient(circle at 10% 0,#4b2f9e99,transparent 45%),radial-gradient(circle at 95% 35%,#12688a80,transparent 45%);}
+h1,h2,h3{font-family:var(--display);line-height:1.25}
+h1{font-size:clamp(1.9rem,7vw,3.4rem);font-weight:800}
+h2{font-size:1.4rem;margin-bottom:16px}
+h3{font-size:1rem;margin-bottom:6px}
+a{color:inherit}
+p{color:var(--muted)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

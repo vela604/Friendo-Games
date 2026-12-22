@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameHub | Play with friends</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="wrap nav">
+  <a class="logo" href="index.html">GameHub</a>
+  <a class="btn" href="#how">How to play</a>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Crack the number before your friends do</h1>
+      <p>Host a private room, share the code and race to solve the same secret number.</p>
+      <input class="input" id="name" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
+      <div class="actions" style="margin-top:12px">
+        <button class="btn btn-primary" id="create">Create room</button>
+        <a class="btn" href="#join">Join with code</a>
+      </div>
+    </div>
+    <div class="glass demo" aria-label="Example: the secret is 4821">
+      <div class="tiles"><div class="tile green">4</div><div class="tile yellow">1</div><div class="tile">7</div><div class="tile yellow">2</div></div>
+      <div class="tiles"><div class="tile green">4</div><div class="tile green">8</div><div class="tile green">2</div><div class="tile green">1</div></div>
+      <p>Green is the right spot. Yellow is the wrong spot.</p>
+    </div>
+  </div>
+  <section id="join" class="glass">
+    <h2>Join a room</h2>
+    <p>Enter the 6-character code from your host.</p>
+    <form class="join" id="joinForm">
+      <input class="input" id="code" maxlength="6" minlength="6" required autocomplete="off" aria-label="Room code" placeholder="ABC123">
+      <button class="btn btn-primary">Join</button>
+    </form>
+  </section>
+  <section>
+    <h2>Games</h2>
+    <div class="grid">
+      <article class="glass"><h3>Number Guess</h3><p>3 to 12 digits, 2 to 8 players, easy to hard.</p></article>
+      <article class="glass"><h3>More games</h3><p>New games are on the way.</p></article>
+    </div>
+  </section>
+  <section id="how" class="glass">
+    <h2>How to play</h2>
+    <ol class="steps">
+      <li>The host creates a room and shares the code.</li>
+      <li>The host picks the digits, mode and difficulty.</li>
+      <li>Everyone guesses the secret number using the clues.</li>
+      <li>Solve it in the fewest guesses to top the scoreboard.</li>
+    </ol>
+  </section>
+</main>
+<footer class="wrap">GameHub. Made for playing with friends. <span id="status" role="status"></span></footer>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

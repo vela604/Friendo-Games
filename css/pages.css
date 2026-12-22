@@ -1,0 +1,21 @@
+.nav{display:flex;justify-content:space-between;align-items:center;padding-block:20px}
+.logo{font:800 1.2rem var(--display);text-decoration:none}
+.hero{display:grid;gap:32px;padding-block:32px 56px;align-items:center}
+.hero p{margin:16px 0 24px;max-width:48ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.demo .tiles{justify-content:center;margin-bottom:12px}
+.demo p{margin:8px 0 0;text-align:center}
+section{margin-bottom:56px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.steps{padding-left:20px;color:var(--muted)}
+.steps li{margin-bottom:8px}
+.join{display:flex;gap:10px;margin-top:16px}
+.join .input{text-transform:uppercase;letter-spacing:.2em;min-width:0}
+footer{padding-block:24px;border-top:1px solid var(--line);color:var(--muted)}
+@media(min-width:800px){.hero{grid-template-columns:1.2fr 1fr}}
+#players{list-style:none}
+.player{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.player span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800}
+.player small{color:var(--muted)}
+.player.offline span{opacity:.5}
+.btn.small{padding:6px 12px;font-size:.85rem}

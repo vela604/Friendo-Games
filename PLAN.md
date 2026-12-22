@@ -1,0 +1,81 @@
+# GameHub: Multiplayer Game Platform (Master Plan)
+
+## Instructions for the AI (any new chat)
+Read this file, then build ONLY the step I name. Give complete files (no "rest is same"),
+keep the names and data shapes below, and keep each file small (split if over ~250 lines).
+At the end, list changed files, how to test, and tick the step. Explain to me in Hinglish.
+
+## Product
+- Plain HTML, CSS, JavaScript (ES modules), no build step
+- Firebase: Anonymous Auth + Realtime Database (modular SDK from CDN), free Spark plan
+- UI language: English. Style: premium dark glassmorphism, mobile first, smooth animations
+- First game: Number Guess. More games can be added later
+
+## Game rules
+1. Host creates a room and gets a 6-character code. Friends join with code + name (2-8 players).
+2. Host picks: game, digit length (3-12, e.g. 4, 8, 10), mode, difficulty, repeated digits on/off.
+3. Modes (assumed, confirm before Step 5)
+   - Common: everyone sees all guesses live
+   - Private: you see only your guesses; others see just your attempt count and "Guessed"
+4. Start: a random secret is generated (leading zero allowed) and saved in Firebase.
+5. Difficulty
+   - Easy: each box is green (right place), yellow (wrong place) or grey (absent)
+   - Medium: green boxes are shown; yellow is only a count
+   - Hard: only two counts, e.g. "4 correct place, 4 wrong place"
+6. Repeated digits: mark greens first; each secret digit can be matched only once.
+7. A solver shows as "Guessed". When all finish (or the host ends the round), show results:
+   rank by solved, then fewest guesses, then least time.
+8. Host controls: start, kick, end round, play again, change settings.
+
+## Security design (no paid Cloud Functions)
+- The host's browser creates the secret, checks every guess and writes the feedback.
+- Database rules: only the host can read `secrets/{code}` during a round.
+- The secret is copied to the room only after the round ends.
+- Limits: the host must stay online, and a technical host could peek using dev tools.
+
+## Data shape
+rooms/{code}
+  meta: {hostId, gameId, status: lobby|playing|finished, createdAt}
+  settings: {digits, mode, difficulty, repeats}
+  players/{uid}: {name, joinedAt, online, attempts, solved, solvedAt}
+  guesses/{uid}/{pushId}: {value, at, result: {marks?, green, yellow}}
+  reveal: secret (after finish)
+  kicked/{uid}: true
+secrets/{code}: "4821"
+
+## Folder structure
+index.html (home)   lobby.html   game.html   results.html   how-to-play.html
+css/  theme.css, components.css, pages.css
+js/core/  firebase-config.js, firebase.js, room.js, player.js, ui.js
+js/games/registry.js
+js/games/number-guess/  logic.js, host.js, view.js
+database.rules.json   README.md
+
+Adding a game later: new folder in js/games/ plus one entry in registry.js.
+
+## Steps (one per chat)
+- [x] 1. Design system (theme.css, components.css) + home page
+- [x] 2. Firebase setup guide, config, anonymous login, database rules
+- [x] 3. Create room, join by code, player name, online status
+- [x] 4. Lobby: live player list, kick, share code
+- [ ] 5. Host settings + game registry
+- [ ] 6. Number Guess logic (secret, feedback for all difficulties) + tests
+- [ ] 7. Game board: digit boxes, keypad, submit, host checking
+- [ ] 8. Common/Private views, live progress, "Guessed"
+- [ ] 9. Results, scoreboard, play again
+- [ ] 10. How-to-play page, animations, sounds, mobile polish
+- [ ] 11. Bug testing with 2+ devices, rules check
+- [ ] 12. Acode: README, GitHub push, hosting (GitHub Pages or Firebase Hosting)
+
+## Progress notes
+Step 1 done: index.html, css/theme.css, components.css, pages.css. Buttons are placeholders until Step 3.
+Step 2 done: js/core/firebase-config.js, firebase.js (SDK 13.4.0; exports auth, db, signIn, watchConnection), database.rules.json, FIREBASE_SETUP.md.
+Notes for Step 3: write rooms/{code}/meta first (separate write), then settings and players.
+Players may write only name, joinedAt, online (use update on those paths); host writes attempts/solved.
+Max 8 players is checked in client code. Kick = set kicked/{uid} and remove the player.
+Step 3 done: js/core/ui.js (toast), player.js (savedName, saveName, trackPresence), room.js (createRoom, joinRoom), js/pages/home.js and lobby.js, lobby.html (stub: code + own status).
+Step 4: add live player list, kick, share link (index.html?code=XXXXXX#join) to lobby.
+Step 4 done: lobby shows live players, host can remove (kicked/{uid}), copy code, share invite link.
+Step 5: add host settings panel (#lobby) + js/games/registry.js; players see settings read-only. Confirm Common/Private meaning first.
+Setup status: project runs in Acode terminal at /public/Friendo-games/gamehub.
+Firebase project: friendo-games-ce053. Deploy rules with firebase CLI. Local server works.

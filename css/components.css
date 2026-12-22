@@ -1,0 +1,21 @@
+.wrap{width:min(1040px,100% - 32px);margin-inline:auto}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r-l);padding:24px;
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px #ffffff1f,0 18px 40px #0a062540}
+.btn{display:inline-block;font:800 1rem var(--body);padding:13px 24px;border-radius:var(--r-s);border:1px solid var(--line);
+ background:var(--glass);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(120deg,var(--violet),#5b7cfa);border-color:transparent}
+.input{width:100%;font:600 1rem var(--body);color:var(--ink);background:#0d092b80;border:1px solid var(--line);border-radius:var(--r-s);padding:13px}
+.tiles{display:flex;gap:8px}
+.tile{flex:1;max-width:64px;aspect-ratio:4/5;display:grid;place-items:center;border-radius:var(--r-s);
+ font:800 1.6rem var(--display);background:var(--grey);border:1px solid var(--line);animation:flip .5s both}
+.tile.green{background:var(--green)}
+.tile.yellow{background:var(--yellow);color:#241a00}
+.tile:nth-child(2){animation-delay:.12s}
+.tile:nth-child(3){animation-delay:.24s}
+.tile:nth-child(4){animation-delay:.36s}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,200%);visibility:hidden;width:max-content;max-width:90%;
+ background:#2a2260;border:1px solid var(--line);border-radius:var(--r-s);padding:12px 18px;transition:.3s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
