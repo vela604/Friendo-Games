@@ -6,7 +6,7 @@ const el = (tag, cls, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'go'];
+const KEYS = ['1', '2', '3', '4', '5', 'back', '6', '7', '8', '9', '0', 'go']; // two rows of six
 const LABELS = { back: '⌫', go: 'Go' };
 const NAMES = { back: 'Delete', go: 'Submit guess' };
 
@@ -21,6 +21,7 @@ export function createBoard({ inputRoot, historyRoot, digits, repeats, onSubmit 
   let value = '', locked = true, busy = false;
 
   const slots = grid('slots');
+  slots.style.setProperty('--cols', digits); // always one row
   slots.setAttribute('aria-label', 'Your guess');
   const slotTiles = Array.from({ length: digits }, () => slots.appendChild(el('div', 'tile')));
   const pad = el('div', 'keypad');

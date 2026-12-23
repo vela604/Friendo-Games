@@ -112,3 +112,29 @@ h2{font-size:1.2rem}
 .hero{padding-block:8px 28px}
 .nav{padding-block:14px}
 }
+/* Game layout: the keypad stays at the bottom, only the guesses and players scroll */
+body.game-page{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.game-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.game-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.game-scroll{display:flex;flex-direction:column;gap:12px}
+.game-scroll>*{flex:none}
+.game-scroll section{margin-bottom:0}
+.tabs{display:flex;gap:8px;position:sticky;top:0;z-index:2;padding:4px 0;background:linear-gradient(var(--bg) 75%,transparent)}
+.tab{flex:1;min-height:44px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--glass);color:var(--ink);font:700 .9rem var(--display);cursor:pointer;touch-action:manipulation}
+.tab.on{background:linear-gradient(120deg,var(--violet),#5b7cfa);border-color:transparent}
+.game-scroll .prows{max-height:none;overflow:visible}
+.dock{flex:none;padding:12px;border-radius:var(--r-l)}
+.dock-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dock-top .btn{padding:6px 14px;min-height:36px;font-size:.85rem;flex:none}
+#boardNote{flex:1;min-width:0;font-size:.9rem;line-height:1.35}
+.dock .slots{max-width:calc(var(--cols)*52px);margin:0 auto 10px}
+.dock .slots .tile{aspect-ratio:auto;height:44px;font-size:clamp(.85rem,4.4vw,1.4rem)}
+.dock .keypad{grid-template-columns:repeat(6,1fr);gap:6px;max-width:460px}
+.dock .key{min-height:46px;padding:0;font-size:1.1rem}
+.dock .key.go{font-size:1rem}
+.dock.done .slots,.dock.done .keypad{display:none}
+.dock.done .dock-top{margin-bottom:0}
+@media (min-width:900px),(orientation:landscape) and (max-height:520px){
+.game-main{flex-direction:row;align-items:stretch}
+.dock{width:min(44%,400px);align-self:flex-start;max-height:100%;overflow-y:auto}
+}

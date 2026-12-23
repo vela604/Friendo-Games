@@ -56,6 +56,17 @@ async function main() {
 
   const results = createResults($('results'), { myId });
 
+  // Two tabs above the keypad: your own guesses, and the other players
+  const tabs = { guesses: [$('tabGuesses'), $('paneGuesses')], players: [$('tabPlayers'), $('panePlayers')] };
+  function showTab(name) {
+    for (const [key, [button, pane]] of Object.entries(tabs)) {
+      button.classList.toggle('on', key === name);
+      button.setAttribute('aria-selected', String(key === name));
+      pane.hidden = key !== name;
+    }
+  }
+  for (const [key, [button]] of Object.entries(tabs)) button.onclick = () => showTab(key);
+
   function render() {
     const pending = state.entries.some(e => !e.result);
     let note = 'Enter your guess.', lock = false;
@@ -69,8 +80,12 @@ async function main() {
       note = state.hostOnline || isHost ? 'Checking your guess…' : 'The host is offline. Your guess is checked when they are back.';
       lock = true;
     }
+    const last = state.entries.at(-1);
+    if (!lock && last?.result) note = `Last guess ${last.value}: ${last.result.green} correct place, ${last.result.yellow} wrong place`;
     board.setLocked(lock);
     $('boardNote').textContent = note;
+    $('dock').hidden = state.finished;
+    $('dock').classList.toggle('done', Boolean(state.me.solved) && !state.finished);
     $('resultsBox').hidden = !state.finished;
     $('endRound').hidden = !isHost || state.finished;
     $('playAgain').hidden = $('toLobby').hidden = !isHost || !state.finished;

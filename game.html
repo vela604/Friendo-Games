@@ -9,36 +9,42 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/pages.css">
 </head>
-<body>
+<body class="game-page">
 <header class="wrap nav"><a class="logo" href="index.html">GameHub</a><span class="nav-end"><a class="chip" href="how-to-play.html" target="_blank" rel="noopener" aria-label="How to play">?</a><button class="chip" id="mute" type="button" aria-label="Sound on">🔊</button><span class="chip" id="roomTag"></span></span></header>
-<main class="wrap">
-  <section class="glass" id="resultsBox" hidden>
-    <h2>Results</h2>
-    <div id="results"></div>
-    <div class="actions">
-      <button class="btn btn-primary" id="playAgain" hidden>Play again</button>
-      <button class="btn" id="toLobby" hidden>Change settings</button>
-      <a class="btn" id="back" href="lobby.html" hidden>Back to lobby</a>
-    </div>
-  </section>
-  <section class="glass">
+<main class="wrap game-main">
+  <div class="game-scroll" id="scroll">
+    <section class="glass" id="resultsBox" hidden>
+      <h2>Results</h2>
+      <div id="results"></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="playAgain" hidden>Play again</button>
+        <button class="btn" id="toLobby" hidden>Change settings</button>
+        <a class="btn" id="back" href="lobby.html" hidden>Back to lobby</a>
+      </div>
+    </section>
     <div class="game-head">
       <h2>Number Guess</h2>
       <div class="chips" id="chips"></div>
     </div>
-    <p id="boardNote" role="status">Loading…</p>
     <p id="modeNote" class="hint"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" id="tabGuesses" type="button" role="tab" aria-selected="true">Your guesses</button>
+      <button class="tab" id="tabPlayers" type="button" role="tab" aria-selected="false">Players</button>
+    </div>
+    <section class="glass" id="paneGuesses">
+      <div id="history"></div>
+    </section>
+    <section class="glass" id="panePlayers" hidden>
+      <ul class="plist" id="gamePlayers"></ul>
+    </section>
+  </div>
+  <div class="glass dock" id="dock">
+    <div class="dock-top">
+      <p id="boardNote" role="status">Loading…</p>
+      <button class="btn small" id="endRound" type="button" hidden>End round</button>
+    </div>
     <div id="board"></div>
-    <div class="actions" style="margin-top:16px"><button class="btn" id="endRound" hidden>End round</button></div>
-  </section>
-  <section class="glass">
-    <h2>Your guesses</h2>
-    <div id="history"></div>
-  </section>
-  <section class="glass">
-    <h2>Players</h2>
-    <ul class="plist" id="gamePlayers"></ul>
-  </section>
+  </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="js/pages/game.js"></script>
