@@ -14,6 +14,14 @@ const game = gameOf(gameId);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fmtInt = n => Number(n || 0).toLocaleString();
 const fmtShort = n => (Number(n) >= 1000 ? `${(Number(n) / 1000).toFixed(1)}k` : String(Math.round(Number(n) || 0)));
+const fmtDuration = ms => {
+  const sec = Math.max(0, Number(ms) || 0) / 1000;
+  return sec < 60 ? `${sec.toFixed(1)}s` : `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s`;
+};
+const fmtSpeed = eps => {
+  const n = Number(eps) || 0;
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}k eps/s` : `${Math.round(n)} eps/s`;
+};
 const epsilonFor = episodes => Math.max(0.05, 0.5 / (1 + episodes / 1500));
 
 const el = (tag, cls, text) => {
@@ -62,18 +70,23 @@ function timeAgo(at) {
 }
 
 // Settings controls in the same style as the lobby (digits, mode, difficulty, repeats)
-function buildSettings(root, { showMode, start }) {
+// allDigits hides the digits slider, so training covers every digit length.
+function buildSettings(root, { showMode, allDigits, start }) {
   let s = cleanSettings(gameId, { ...defaultSettings(gameId), ...start });
-  const slider = el('input', 'range');
-  slider.type = 'range';
-  slider.min = game.digits.min;
-  slider.setAttribute('aria-label', 'Number of digits');
+  const slider = allDigits ? null : el('input', 'range');
   const out = el('output', 'digits-val');
-  slider.oninput = () => { out.textContent = slider.value; };
-  slider.onchange = () => set({ digits: Number(slider.value) });
-  const digitsRow = el('div', 'digits-row');
-  digitsRow.append(slider, out);
   const digitsHint = el('small', 'hint', 'More digits make the game harder.');
+  const fields = [];
+  if (slider) {
+    slider.type = 'range';
+    slider.min = game.digits.min;
+    slider.setAttribute('aria-label', 'Number of digits');
+    slider.oninput = () => { out.textContent = slider.value; };
+    slider.onchange = () => set({ digits: Number(slider.value) });
+    const digitsRow = el('div', 'digits-row');
+    digitsRow.append(slider, out);
+    fields.push(field('Digits', digitsRow, digitsHint));
+  }
   const difficulty = segmented('Difficulty', DIFFICULTIES, key => set({ difficulty: key }));
   const mode = showMode ? segmented('Mode', MODES, key => set({ mode: key })) : null;
   const repeatsInput = el('input');
@@ -84,15 +97,16 @@ function buildSettings(root, { showMode, start }) {
   repeatsLabel.prepend(repeatsInput);
   repeatsInput.onchange = () => set({ repeats: repeatsInput.checked });
   const repeatsHint = el('small', 'hint');
-  const fields = [field('Digits', digitsRow, digitsHint)];
   if (mode) fields.push(mode.node);
   fields.push(difficulty.node, field('Repeated digits', repeatsLabel, repeatsHint));
   root.replaceChildren(...fields);
 
   function sync() {
-    slider.max = maxDigits(gameId, s.repeats);
-    slider.value = s.digits;
-    out.textContent = s.digits;
+    if (slider) {
+      slider.max = maxDigits(gameId, s.repeats);
+      slider.value = s.digits;
+      out.textContent = s.digits;
+    }
     difficulty.set(s.difficulty);
     if (mode) mode.set(s.mode);
     repeatsInput.checked = s.repeats;
@@ -104,6 +118,12 @@ function buildSettings(root, { showMode, start }) {
   }
   sync();
   return { get: () => ({ ...s }) };
+}
+
+function digitChoices(repeats) {
+  const choices = [];
+  for (let d = game.digits.min; d <= maxDigits(gameId, repeats); d++) choices.push(d);
+  return choices;
 }
 
 const state = { q: {}, totals: {}, contrib: {}, history: [], sessions: [], uid: null };
@@ -215,7 +235,16 @@ function renderSessions() {
     const name = el('strong', '', s.name || 'Player');
     name.style.flex = '1';
     name.style.overflowWrap = 'anywhere';
-    li.append(name, el('small', '', `${fmtInt(s.episodes)} episodes · avg ${s.avgGuesses ? Number(s.avgGuesses).toFixed(1) : '—'} · ${timeAgo(s.at)}`));
+    const extra = [];
+    if (Number(s.durationMs) > 0) extra.push(fmtDuration(s.durationMs));
+    if (Number(s.speed) > 0) extra.push(fmtSpeed(s.speed));
+    const details = [
+      `${fmtInt(s.episodes)} episodes`,
+      `avg ${s.avgGuesses ? Number(s.avgGuesses).toFixed(1) : '—'}`,
+      ...extra,
+      timeAgo(s.at)
+    ].join(' · ');
+    li.append(name, el('small', '', details));
     return li;
   }));
 }
@@ -235,10 +264,13 @@ function updateTrainLive() {
   if (!s) return;
   const ep = s.totals.episodes || 0;
   const eps = epsilonFor(Math.max(state.totals.episodes || 0, ep));
+  const elapsed = Math.max(1, performance.now() - s.startedPerf);
   $('liveEpisodes').textContent = fmtInt(ep);
   $('liveAvg').textContent = ep ? (s.totals.guesses / ep).toFixed(2) : '—';
   $('liveSolve').textContent = ep ? `${Math.round((s.totals.solved / ep) * 100)}%` : '—';
   $('liveLast').textContent = s.last ? `${s.last.guesses} guesses` : '—';
+  $('liveTime').textContent = fmtDuration(elapsed);
+  $('liveSpeed').textContent = ep ? fmtSpeed(ep / (elapsed / 1000)) : '—';
   $('liveEps').textContent = `Exploration: ${eps.toFixed(2)} (less exploration = more confidence)`;
   const confidence = Math.round((1 - (eps - 0.05) / 0.45) * 100);
   $('liveBar').style.width = `${Math.max(0, Math.min(100, confidence))}%`;
@@ -246,8 +278,11 @@ function updateTrainLive() {
 
 function runEpisode() {
   const s = session;
+  const digits = s.digitChoices[s.digitPos % s.digitChoices.length];
+  s.digitPos++;
+  const settings = { ...s.settings, digits };
   const eps = epsilonFor(Math.max(state.totals.episodes || 0, s.totals.episodes));
-  const res = rl.playEpisode({ settings: s.settings, weights: s.weights, learn: true, epsilon: eps });
+  const res = rl.playEpisode({ settings, weights: s.weights, learn: true, epsilon: eps });
   s.totals.episodes++;
   s.totals.guesses += res.guesses;
   if (res.solved) s.totals.solved++;
@@ -277,12 +312,14 @@ async function flushSession() {
   if (!s || s.flushing || !s.batch.episodes) return true;
   s.flushing = true;
   const isNew = !s.counted;
+  const durationMs = Math.max(0, Date.now() - s.startedAt);
+  const speed = +(s.totals.episodes / (Math.max(1, durationMs) / 1000)).toFixed(2);
   try {
     await saveBatch({
       gameId,
       uid: s.uid,
       name: s.name,
-      session: { key: s.key, ...s.totals },
+      session: { key: s.key, ...s.totals, durationMs, speed },
       batch: { ...s.batch, difficulty: s.settings.difficulty, newSession: isNew },
       delta: rl.weightDelta(s.synced, s.weights),
       epsilon: epsilonFor(Math.max(state.totals.episodes || 0, s.totals.episodes))
@@ -305,9 +342,13 @@ function startTraining() {
   if (!name) { toast('Enter your name first.'); $('trainerName').focus(); return; }
   if (!state.uid) { toast('Still connecting to Firebase. Try again in a moment.'); return; }
   saveName(name);
+  const settings = trainPanel.get();
+  const choices = digitChoices(settings.repeats);
   session = {
-    name, uid: state.uid, settings: trainPanel.get(),
+    name, uid: state.uid, settings,
+    digitChoices: choices, digitPos: Math.floor(Math.random() * choices.length),
     key: newSessionKey(gameId),
+    startedAt: Date.now(), startedPerf: performance.now(),
     weights: { ...state.q }, synced: { ...state.q },
     batch: { episodes: 0, guesses: 0, solved: 0, bestGuesses: 0 },
     totals: { episodes: 0, guesses: 0, solved: 0 },
@@ -329,12 +370,14 @@ async function stopTraining() {
   while (s.flushing) await sleep(50);
   const saved = await flushSession();
   const summary = s.totals;
+  const durationMs = summary.episodes ? Math.max(1, Date.now() - s.startedAt) : 0;
+  const speed = durationMs ? summary.episodes / (durationMs / 1000) : 0;
   session = null;
   setTrainingUI(false);
   $('trainNote').textContent = !summary.episodes
     ? 'No episodes were trained.'
     : saved
-      ? `Saved ${fmtInt(summary.episodes)} episodes. Solve rate ${Math.round((summary.solved / summary.episodes) * 100)}%, average ${(summary.guesses / summary.episodes).toFixed(2)} guesses.`
+      ? `Saved ${fmtInt(summary.episodes)} episodes in ${fmtDuration(durationMs)} (${fmtSpeed(speed)}). Solve rate ${Math.round((summary.solved / summary.episodes) * 100)}%, average ${(summary.guesses / summary.episodes).toFixed(2)} guesses.`
       : `Trained ${fmtInt(summary.episodes)} episodes, but they could not be saved to Firebase. Check your connection and the database rules.`;
 }
 
@@ -394,7 +437,7 @@ async function main() {
   $('gameName').textContent = `${game.name} AI`;
   $('rlChips').replaceChildren(...['Reinforcement learning', 'Shared model', 'Saved in Firebase'].map(text => el('span', 'chip', text)));
   $('rlNote').textContent = `Train the ${game.name} AI together. Every episode from every player is added to the shared model in Firebase.`;
-  trainPanel = buildSettings($('trainControls'), { showMode: false, start: { difficulty: 'easy', repeats: true } });
+  trainPanel = buildSettings($('trainControls'), { showMode: false, allDigits: true, start: { difficulty: 'easy', repeats: true } });
   testPanel = buildSettings($('testControls'), { showMode: true, start: defaultSettings(gameId) });
   $('trainerName').value = savedName();
   $('trainBtn').onclick = startTraining;

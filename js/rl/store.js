@@ -70,6 +70,8 @@ export async function saveBatch({ gameId, uid, name, session, batch, delta, epsi
     guesses: session.guesses || 0,
     solved: session.solved || 0,
     avgGuesses: episodes ? +(session.guesses / episodes).toFixed(3) : 0,
+    durationMs: Math.max(0, Math.round(Number(session.durationMs) || 0)),
+    speed: Math.max(0, +(Number(session.speed) || 0).toFixed(2)),
     at: Date.now()
   });
   const totalEpisodes = totals.episodes || 0;

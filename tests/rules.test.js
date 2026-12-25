@@ -200,7 +200,7 @@ const totals = auth => ({
 const historyPoint = auth => ({
   episodes: 10, guesses: 42, solved: 9, avgGuesses: 4.2, solveRate: 0.9, epsilon: 0.5, user: 'Ana', at: NOW
 });
-const sessionRow = uid => ({ uid, name: 'Ana', episodes: 10, guesses: 42, solved: 9, avgGuesses: 4.2, at: NOW });
+const sessionRow = uid => ({ uid, name: 'Ana', episodes: 10, guesses: 42, solved: 9, avgGuesses: 4.2, durationMs: 3200, speed: 3.12, at: NOW });
 const contrib = { name: 'Ana', episodes: 10, guesses: 42, solved: 9, sessions: 1, bestGuesses: 4, lastTrainedAt: NOW };
 
 test('RL data is readable and writable only after login', () => {
@@ -234,6 +234,8 @@ test('RL history and sessions are validated', () => {
   ok(db.set(A, `${R}/sessions/s1`, { ...sessionRow('A'), episodes: 20 }, NOW)); // own session can update
   denied(db.set(B, `${R}/sessions/s1`, sessionRow('B'), NOW)); // cannot touch another session
   denied(db.set(A, `${R}/sessions/s2`, sessionRow('B'), NOW)); // cannot write as someone else
+  denied(db.set(A, `${R}/sessions/s3`, { ...sessionRow('A'), durationMs: -1 }, NOW));
+  denied(db.set(A, `${R}/sessions/s4`, { ...sessionRow('A'), speed: 'fast' }, NOW));
 });
 
 test('each player can write only their own leaderboard row', () => {

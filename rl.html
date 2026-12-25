@@ -51,7 +51,7 @@
 
   <section class="glass" id="train">
     <h2>Train the AI</h2>
-    <p class="hint">Pick the training settings. Each episode is one full game. Your training is saved to Firebase and adds to everyone else's.</p>
+    <p class="hint">Pick the difficulty. The AI trains on every digit length (from 3 up to the game maximum for the repeats setting). Each episode is one full game. Your training is saved to Firebase and adds to everyone else's.</p>
     <div id="trainControls"></div>
     <div class="field">
       <label class="label" for="trainerName">Your name</label>
@@ -67,6 +67,8 @@
         <div class="stat"><small>Avg guesses</small><strong id="liveAvg">—</strong></div>
         <div class="stat"><small>Solve rate</small><strong id="liveSolve">—</strong></div>
         <div class="stat"><small>Last round</small><strong id="liveLast">—</strong></div>
+        <div class="stat"><small>Session time</small><strong id="liveTime">0.0s</strong></div>
+        <div class="stat"><small>Training speed</small><strong id="liveSpeed">—</strong></div>
       </div>
       <small class="hint" id="liveEps">Exploration: 0.50</small>
       <div class="bar"><i id="liveBar"></i></div>
