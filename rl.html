@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171238">
+<title>RL AI | GameHub</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="rl-page">
+<header class="wrap nav">
+  <a class="logo" href="index.html">GameHub</a>
+  <span class="nav-end">
+    <a class="chip" href="how-to-play.html" target="_blank" rel="noopener" aria-label="How to play">?</a>
+    <a class="btn" href="index.html">Play</a>
+  </span>
+</header>
+<main class="wrap rl-main">
+  <div class="game-head">
+    <h2 id="gameName">Number Guess AI</h2>
+    <div class="chips" id="rlChips"></div>
+  </div>
+  <p class="hint" id="rlNote">Train the AI together. Every episode from every player is added to the shared model in Firebase.</p>
+
+  <section class="glass" id="analysis">
+    <h2>Total AI analysis</h2>
+    <p class="hint">Combined training from all players.</p>
+    <div class="stat-grid" id="stats"></div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Learning curve: average guesses</h3>
+        <canvas class="chart" id="chartGuesses" aria-label="Average guesses over training"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Solve rate</h3>
+        <canvas class="chart" id="chartSolve" aria-label="Solve rate over training"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>What the AI learned (average Q value by action)</h3>
+        <canvas class="chart" id="chartActions" aria-label="Q values by action"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Episodes by difficulty</h3>
+        <canvas class="chart" id="chartDifficulty" aria-label="Episodes by difficulty"></canvas>
+      </div>
+    </div>
+    <p class="hint" id="analysisNote" role="status"></p>
+  </section>
+
+  <section class="glass" id="train">
+    <h2>Train the AI</h2>
+    <p class="hint">Pick the training settings. Each episode is one full game. Your training is saved to Firebase and adds to everyone else's.</p>
+    <div id="trainControls"></div>
+    <div class="field">
+      <label class="label" for="trainerName">Your name</label>
+      <input class="input" id="trainerName" maxlength="20" placeholder="Your name" autocomplete="nickname">
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="trainBtn" type="button">Start training</button>
+      <button class="btn" id="stopBtn" type="button" hidden>Stop and save</button>
+    </div>
+    <div class="train-live" id="trainLive" hidden>
+      <div class="rl-live-grid">
+        <div class="stat"><small>Your episodes</small><strong id="liveEpisodes">0</strong></div>
+        <div class="stat"><small>Avg guesses</small><strong id="liveAvg">—</strong></div>
+        <div class="stat"><small>Solve rate</small><strong id="liveSolve">—</strong></div>
+        <div class="stat"><small>Last round</small><strong id="liveLast">—</strong></div>
+      </div>
+      <small class="hint" id="liveEps">Exploration: 0.50</small>
+      <div class="bar"><i id="liveBar"></i></div>
+    </div>
+    <p class="hint" id="trainNote" role="status"></p>
+  </section>
+
+  <section class="glass" id="test">
+    <h2>Test the current AI</h2>
+    <p class="hint">Pick the host settings. The AI plays one round with what it has learned so far.</p>
+    <div id="testControls"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="testBtn" type="button">Start test</button>
+    </div>
+    <p class="hint" id="testNote" role="status">The AI uses the shared model from all players.</p>
+    <div id="testBoard"></div>
+  </section>
+
+  <section class="glass" id="leaderboard">
+    <h2>Leaderboard</h2>
+    <p class="hint">Who trained the AI the most.</p>
+    <ol class="rlist" id="board"></ol>
+    <h3 style="margin-top:20px">Recent training sessions</h3>
+    <ul class="plist" id="sessions"></ul>
+  </section>
+</main>
+<footer class="wrap">GameHub. RL AI playground.</footer>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/pages/rl.js"></script>
+</body>
+</html>

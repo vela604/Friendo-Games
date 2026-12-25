@@ -138,3 +138,30 @@ body.game-page{height:100dvh;min-height:0;display:flex;flex-direction:column;ove
 .game-main{flex-direction:row;align-items:stretch}
 .dock{width:min(44%,400px);align-self:flex-start;max-height:100%;overflow-y:auto}
 }
+/* RL AI page */
+.rl-main{display:grid;gap:24px;padding-bottom:24px}
+.rl-main>section{margin-bottom:0}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:#0d092b66;border:1px solid var(--line);border-radius:var(--r-s);padding:14px;min-width:0}
+.stat small{display:block;color:var(--muted);font-weight:700;font-size:.8rem;margin-bottom:4px}
+.stat strong{font:800 1.25rem var(--display);overflow-wrap:anywhere}
+.chart-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.chart-card{background:#0d092b66;border:1px solid var(--line);border-radius:var(--r-s);padding:14px;min-width:0}
+.chart-card h3{font-size:.9rem;margin-bottom:8px;color:var(--muted)}
+.chart{display:block;width:100%;height:170px}
+.rl-main .field{margin-bottom:16px}
+.train-live{display:grid;gap:8px;margin:16px 0}
+.train-live .rl-live-grid{margin:0}
+.train-live .bar{height:8px;border-radius:99px;background:var(--grey);overflow:hidden}
+.train-live .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .25s}
+.rl-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:16px}
+.rl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700}
+.rl-row small{color:var(--muted);font-weight:600;font-size:.85rem}
+.ai-turn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line);animation:rise .35s both}
+.ai-turn .cells{max-width:calc(var(--cols)*38px);margin:0;gap:5px}
+.ai-turn .tile{max-width:none;aspect-ratio:auto;height:36px;min-width:26px;padding-inline:4px;font-size:clamp(.75rem,3.6vw,1rem);animation:none}
+.ai-turn small{color:var(--muted);font-size:.85rem}
+.ai-tag{font:800 .72rem var(--display);padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--cyan);white-space:nowrap}
+#testBoard{margin-top:8px}
+#testNote{margin-top:12px}
+#leaderboard h3{font-size:1rem}
