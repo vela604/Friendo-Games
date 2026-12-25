@@ -190,3 +190,58 @@ test('settings are validated (digits range, repeats rule)', () => {
   denied(db.update(H, { [`${C}/settings/repeats`]: false }, NOW)); // 12 digits need repeats
   ok(db.update(H, { [`${C}/settings/repeats`]: false, [`${C}/settings/digits`]: 10 }, NOW));
 });
+
+// RL AI page: shared model, totals, history, sessions and the leaderboard
+const R = 'rl/number-guess';
+const totals = auth => ({
+  episodes: 10, guesses: 42, solved: 9, sessions: 1, updatedAt: NOW,
+  byDifficulty: { easy: 10, medium: 0, hard: 0 }
+});
+const historyPoint = auth => ({
+  episodes: 10, guesses: 42, solved: 9, avgGuesses: 4.2, solveRate: 0.9, epsilon: 0.5, user: 'Ana', at: NOW
+});
+const sessionRow = uid => ({ uid, name: 'Ana', episodes: 10, guesses: 42, solved: 9, avgGuesses: 4.2, at: NOW });
+const contrib = { name: 'Ana', episodes: 10, guesses: 42, solved: 9, sessions: 1, bestGuesses: 4, lastTrainedAt: NOW };
+
+test('RL data is readable and writable only after login', () => {
+  const db = new SimDb();
+  const anon = null;
+  assert.equal(db.canRead(anon, `${R}/totals`), false);
+  denied(db.set(anon, `${R}/totals`, totals(), NOW));
+  ok(db.set(A, `${R}/totals`, totals(), NOW));
+  assert.equal(db.canRead(A, `${R}/totals`), true);
+  assert.equal(db.canRead(A, `${R}/model/q`), true);
+});
+
+test('RL model Q values and totals are checked', () => {
+  const db = new SimDb();
+  ok(db.set(A, `${R}/model`, { q: { '4-easy-r-t0-deduce': 2.5 }, updates: 1 }, NOW));
+  ok(db.set(A, `${R}/model/q/4-easy-r-t0-refine`, -1.25, NOW));
+  denied(db.set(A, `${R}/model/q/4-easy-r-t0-explore`, 60, NOW)); // out of range
+  denied(db.set(A, `${R}/model/updates`, -1, NOW));
+  denied(db.set(A, `${R}/totals/episodes`, -5, NOW));
+  denied(db.set(A, `${R}/totals/byDifficulty/easy`, 'ten', NOW));
+  denied(db.set(A, `${R}/totals/hacked`, 1, NOW));
+});
+
+test('RL history and sessions are validated', () => {
+  const db = new SimDb();
+  ok(db.set(A, `${R}/history/h1`, historyPoint(), NOW));
+  denied(db.set(A, `${R}/history/h1`, historyPoint(), NOW)); // history is append only
+  denied(db.set(A, `${R}/history/h2`, { ...historyPoint(), solveRate: 2 }, NOW));
+  denied(db.set(A, `${R}/history/h3`, { ...historyPoint(), user: 'x'.repeat(21) }, NOW));
+  ok(db.set(A, `${R}/sessions/s1`, sessionRow('A'), NOW));
+  ok(db.set(A, `${R}/sessions/s1`, { ...sessionRow('A'), episodes: 20 }, NOW)); // own session can update
+  denied(db.set(B, `${R}/sessions/s1`, sessionRow('B'), NOW)); // cannot touch another session
+  denied(db.set(A, `${R}/sessions/s2`, sessionRow('B'), NOW)); // cannot write as someone else
+});
+
+test('each player can write only their own leaderboard row', () => {
+  const db = new SimDb();
+  ok(db.set(A, `${R}/contrib/A`, contrib, NOW));
+  ok(db.set(A, `${R}/contrib/A`, { ...contrib, episodes: 25 }, NOW));
+  denied(db.set(B, `${R}/contrib/A`, contrib, NOW));
+  denied(db.set(A, `${R}/contrib/A`, { ...contrib, name: '' }, NOW));
+  denied(db.set(A, `${R}/contrib/A`, { ...contrib, episodes: -1 }, NOW));
+  denied(db.set(A, `${R}/contrib/A`, { ...contrib, extra: true }, NOW));
+});
